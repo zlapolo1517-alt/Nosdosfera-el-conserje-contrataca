@@ -1,0 +1,673 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto+Mono:wght@400;600;700&display=swap');
+
+:root {
+    --background: #07121d;
+    --panel: #0c1e2b;
+    --panel-light: #122c3b;
+    --green: #42e69b;
+    --blue: #35b8ed;
+    --white: #e9f5f2;
+    --muted: #8ba6b2;
+    --red: #ff5267;
+    --yellow: #f4d35e;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        linear-gradient(rgba(7, 18, 29, 0.93), rgba(7, 18, 29, 0.97)),
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 39px,
+            #173044 40px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 39px,
+            #173044 40px
+        );
+    color: var(--white);
+    font-family: 'Roboto Mono', monospace;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.game-container {
+    width: 100%;
+    max-width: 1050px;
+    min-height: 680px;
+    background: var(--background);
+    border: 3px solid #24475b;
+    box-shadow: 0 0 35px rgba(53, 184, 237, 0.12);
+    position: relative;
+    overflow: hidden;
+}
+
+.screen {
+    width: 100%;
+    min-height: 680px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* MENU */
+
+.menu-screen {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background:
+        radial-gradient(circle at center, #163b4a 0%, #0b1d2a 45%, #07121d 100%);
+}
+
+.menu-content {
+    width: 90%;
+    max-width: 650px;
+    padding: 45px 15px;
+}
+
+.eyebrow {
+    color: var(--green);
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-bottom: 25px;
+    font-weight: bold;
+}
+
+.menu-content h1 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(25px, 5vw, 48px);
+    color: var(--white);
+    line-height: 1.5;
+    text-shadow: 5px 5px 0 #176b60;
+}
+
+.menu-content h2,
+.menu-content .subtitle {
+    color: var(--blue);
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(10px, 2vw, 15px);
+    margin-top: 15px;
+    letter-spacing: 2px;
+}
+
+.menu-decoration {
+    height: 145px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.network-core {
+    width: 65px;
+    height: 65px;
+    background: var(--green);
+    box-shadow:
+        0 0 0 12px rgba(66, 230, 155, 0.12),
+        0 0 0 25px rgba(66, 230, 155, 0.06),
+        0 0 35px var(--green);
+    transform: rotate(45deg);
+    animation: pulse 2s infinite alternate;
+}
+
+.menu-description {
+    max-width: 480px;
+    margin: 10px auto 35px;
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 13px;
+}
+
+.main-button {
+    display: block;
+    width: 100%;
+    max-width: 330px;
+    margin: 12px auto;
+    padding: 17px;
+    background: var(--green);
+    color: #062018;
+    border: 0;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 1px;
+    box-shadow: 5px 5px 0 #176b60;
+    transition: 0.2s;
+}
+
+.main-button:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 #176b60;
+    background: #78ffbd;
+}
+
+.version {
+    margin-top: 35px;
+    font-size: 9px;
+    color: #547080;
+}
+
+/* BATALLA */
+
+.battle-screen {
+    padding: 25px;
+}
+
+.battle-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #234457;
+    padding-bottom: 20px;
+    gap: 15px;
+}
+
+.battle-header .eyebrow {
+    margin-bottom: 10px;
+    font-size: 9px;
+}
+
+.battle-header h2 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.mission-status {
+    color: var(--green);
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    margin-right: 5px;
+    box-shadow: 0 0 10px var(--green);
+}
+
+.battle-arena {
+    min-height: 315px;
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    align-items: center;
+    gap: 15px;
+    padding: 25px 5px;
+    background:
+        linear-gradient(180deg, transparent 60%, rgba(53, 184, 237, 0.05));
+}
+
+.combatant {
+    text-align: center;
+}
+
+.character-label span {
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.character-label h3 {
+    margin-top: 9px;
+    font-size: 14px;
+}
+
+.enemy .character-label h3 {
+    color: var(--red);
+}
+
+.player .character-label h3 {
+    color: var(--green);
+}
+
+.arena-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--yellow);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 13px;
+}
+
+.sprite {
+    height: 125px;
+    width: 125px;
+    margin: 15px auto 20px;
+    position: relative;
+    image-rendering: pixelated;
+}
+
+/* VIRUS X */
+
+.enemy-sprite {
+    background: #a92549;
+    border: 8px solid #ff5267;
+    box-shadow: 0 0 25px rgba(255, 82, 103, 0.4);
+    border-radius: 25% 40% 20% 35%;
+    animation: float 2s infinite ease-in-out;
+}
+
+.virus-eye {
+    position: absolute;
+    width: 15px;
+    height: 19px;
+    background: white;
+    top: 32px;
+}
+
+.left-eye {
+    left: 25px;
+}
+
+.right-eye {
+    right: 25px;
+}
+
+.virus-eye::after {
+    content: "";
+    position: absolute;
+    width: 6px;
+    height: 10px;
+    background: #15151c;
+    left: 5px;
+    top: 5px;
+}
+
+.virus-mouth {
+    position: absolute;
+    width: 37px;
+    height: 9px;
+    background: #360b20;
+    bottom: 25px;
+    left: 35px;
+}
+
+.virus-spike {
+    position: absolute;
+    width: 14px;
+    height: 20px;
+    background: #ff5267;
+}
+
+.spike-one {
+    top: -22px;
+    left: 15px;
+}
+
+.spike-two {
+    top: -22px;
+    right: 15px;
+}
+
+.spike-three {
+    bottom: -20px;
+    left: 12px;
+}
+
+.spike-four {
+    bottom: -20px;
+    right: 12px;
+}
+
+/* AGENTE NODÓSFERA */
+
+.player-sprite {
+    animation: float 2s infinite ease-in-out;
+}
+
+.player-head {
+    position: absolute;
+    width: 48px;
+    height: 45px;
+    top: 5px;
+    left: 38px;
+    background: #e3b18c;
+    border: 5px solid #162f40;
+}
+
+.player-head::before {
+    content: "";
+    position: absolute;
+    width: 46px;
+    height: 13px;
+    top: -8px;
+    left: -4px;
+    background: #183a4b;
+}
+
+.player-body {
+    position: absolute;
+    width: 64px;
+    height: 55px;
+    top: 48px;
+    left: 30px;
+    background: #168c70;
+    border: 5px solid #123b3a;
+}
+
+.player-arm {
+    position: absolute;
+    width: 18px;
+    height: 43px;
+    top: 53px;
+    right: 5px;
+    background: #e3b18c;
+    transform: rotate(-20deg);
+}
+
+.player-leg {
+    position: absolute;
+    width: 20px;
+    height: 29px;
+    top: 96px;
+    background: #254c70;
+}
+
+.left-leg {
+    left: 39px;
+}
+
+.right-leg {
+    right: 37px;
+}
+
+.player-screen {
+    position: absolute;
+    width: 25px;
+    height: 15px;
+    top: 66px;
+    left: 49px;
+    background: var(--blue);
+    box-shadow: 0 0 10px var(--blue);
+}
+
+/* VIDA */
+
+.health-container {
+    max-width: 230px;
+    margin: 0 auto;
+}
+
+.health-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    margin-bottom: 8px;
+    gap: 5px;
+}
+
+.health-bar {
+    height: 13px;
+    background: #263945;
+    border: 2px solid #405968;
+    overflow: hidden;
+}
+
+.health-fill {
+    width: 100%;
+    height: 100%;
+    transition: width 0.3s;
+}
+
+.enemy-health {
+    background: var(--red);
+}
+
+.player-health {
+    background: var(--green);
+}
+
+/* TURNO Y MENSAJES */
+
+.turn-information {
+    display: flex;
+    justify-content: space-between;
+    background: var(--panel-light);
+    padding: 12px 15px;
+    font-size: 10px;
+    color: var(--green);
+    margin-bottom: 12px;
+}
+
+.battle-log {
+    min-height: 65px;
+    display: flex;
+    align-items: center;
+    background: #081923;
+    border-left: 4px solid var(--blue);
+    padding: 15px;
+    margin-bottom: 18px;
+    color: #d0e4e8;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* BOTONES */
+
+.action-panel {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.action-button {
+    min-height: 65px;
+    padding: 10px 5px;
+    border: 2px solid #294b5e;
+    background: var(--panel);
+    color: var(--white);
+    font-weight: bold;
+    font-size: 11px;
+    transition: 0.2s;
+}
+
+.action-button small {
+    display: block;
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: normal;
+}
+
+.action-button:hover:not(:disabled) {
+    transform: translateY(-3px);
+    border-color: var(--green);
+    background: #153849;
+}
+
+.action-button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.attack {
+    border-bottom: 3px solid var(--red);
+}
+
+.defend {
+    border-bottom: 3px solid var(--blue);
+}
+
+.skill {
+    border-bottom: 3px solid var(--yellow);
+}
+
+.item {
+    border-bottom: 3px solid var(--green);
+}
+
+/* RESULTADO */
+
+.result-panel {
+    text-align: center;
+    padding: 25px;
+    background: var(--panel);
+    border: 2px solid var(--green);
+    margin-top: 20px;
+}
+
+.result-panel h2 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 15px;
+    color: var(--green);
+    line-height: 1.8;
+    margin-bottom: 15px;
+}
+
+.result-panel p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    line-height: 1.7;
+}
+
+.secondary-button {
+    background: transparent;
+    color: var(--white);
+    border: 1px solid #456273;
+    padding: 13px;
+    width: 100%;
+    max-width: 330px;
+    margin: 5px auto;
+    display: block;
+    font-weight: bold;
+}
+
+.secondary-button:hover {
+    background: #1b394b;
+}
+
+/* ANIMACIONES */
+
+@keyframes pulse {
+    from {
+        transform: rotate(45deg) scale(0.85);
+    }
+    to {
+        transform: rotate(45deg) scale(1.1);
+    }
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-9px);
+    }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+    body {
+        padding: 5px;
+    }
+
+    .game-container,
+    .screen {
+        min-height: 650px;
+    }
+
+    .battle-screen {
+        padding: 15px;
+    }
+
+    .battle-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .battle-arena {
+        grid-template-columns: 1fr 30px 1fr;
+        gap: 4px;
+        padding: 25px 0;
+    }
+
+    .sprite {
+        scale: 0.8;
+        margin: 5px auto;
+    }
+
+    .character-label h3 {
+        font-size: 10px;
+    }
+
+    .character-label span {
+        font-size: 7px;
+    }
+
+    .health-label {
+        font-size: 7px;
+    }
+
+    .action-panel {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .turn-information {
+        font-size: 8px;
+    }
+}
+/* ANIMACIONES DE COMBATE */
+
+@keyframes lungeRight {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    50% {
+        transform: translateX(-28px) scale(1.06);
+    }
+}
+
+@keyframes lungeLeft {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    50% {
+        transform: translateX(28px) scale(1.06);
+    }
+}
+
+@keyframes hitShake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-8px);
+    }
+    75% {
+        transform: translateX(8px);
+    }
+}
+
+.attack-anim-player {
+    animation: lungeRight 0.35s ease;
+}
+
+.attack-anim-enemy {
+    animation: lungeLeft 0.35s ease;
+}
+
+.hit-anim {
+    animation: hitShake 0.35s ease;
+}

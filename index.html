@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NODÓSFERA: Defensores Digitales (30 Niveles)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            background:
+                linear-gradient(rgba(7, 18, 29, 0.94), rgba(7, 18, 29, 0.98)),
+                repeating-linear-gradient(0deg, transparent, transparent 39px, #173044 40px),
+                repeating-linear-gradient(90deg, transparent, transparent 39px, #173044 40px);
+            color: #e9f5f2;
+            font-family: Consolas, monospace;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .box {
+            width: 100%;
+            max-width: 980px;
+            background: #0c1e2b;
+            border: 2px solid #35b8ed;
+            box-shadow: 0 0 30px rgba(53, 184, 237, 0.15);
+            padding: 24px;
+        }
+        .hidden { display: none !important; }
+
+        /* Título tipo Nodósfera + Pin Conejo Rojo */
+        .menu-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .nodosfera-title {
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #42e69b, #35b8ed, #c77dff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 18px rgba(53, 184, 237, 0.35);
+            border-bottom: 2px solid #35b8ed;
+            padding-bottom: 4px;
+        }
+        .red-rabbit-pin {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #3b0912;
+            border: 2px solid #ff3b4a;
+            border-radius: 999px;
+            padding: 5px 12px;
+            box-shadow: 0 0 14px rgba(255, 59, 74, 0.55);
+            color: #ff9aa3;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .pin-bunny {
+            position: relative;
+            width: 18px;
+            height: 22px;
+            display: inline-block;
+        }
+        .pin-bunny::before,
+        .pin-bunny::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            width: 5px;
+            height: 10px;
+            background: #ff2d3a;
+            border: 1px solid #ff9aa3;
+            border-radius: 6px 6px 0 0;
+        }
+        .pin-bunny::before { left: 2px; transform: rotate(-10deg); }
+        .pin-bunny::after { right: 2px; transform: rotate(10deg); }
+        .pin-bunny-head {
+            position: absolute;
+            bottom: 1px;
+            left: 2px;
+            width: 14px;
+            height: 12px;
+            background: #ff2d3a;
+            border: 1px solid #ff9aa3;
+            border-radius: 50%;
+        }
+
+        h1 { color: #42e69b; font-size: 26px; margin-bottom: 10px; }
+        .subtitle { color: #8ba6b2; margin-bottom: 18px; line-height: 1.6; font-size: 13px; }
+
+        .top-hud {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: #102738;
+            border: 1px solid #254861;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            font-size: 13px;
+        }
+        .badge {
+            padding: 4px 10px;
+            background: #16384f;
+            border: 1px solid #35b8ed;
+            color: #42e69b;
+            font-weight: bold;
+        }
+        .badge.boss { border-color: #ff5267; color: #ff5267; }
+        .badge.god { border-color: #ffe380; color: #ffe380; background: #3a2d08; }
+
+        .arena {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 14px;
+        }
+        .card {
+            background: #102738;
+            padding: 18px;
+            border: 1px solid #254861;
+            text-align: center;
+        }
+        .card-tag { font-size: 11px; color: #8ba6b2; display: block; margin-bottom: 4px; }
+        .bar-wrap {
+            background: #1b3140;
+            height: 15px;
+            margin: 10px 0 8px;
+            border: 1px solid #3c5d73;
+            overflow: hidden;
+        }
+        .bar { height: 100%; width: 100%; transition: width 0.25s; }
+        #enemy-bar { background: #ff5267; }
+        #player-bar { background: #42e69b; }
+
+        .sprite {
+            width: 124px;
+            height: 124px;
+            margin: 12px auto;
+            position: relative;
+            animation: float 2s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+        @keyframes hitShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .hit { animation: hitShake 0.3s ease; }
+
+        .enemy-shape { width: 100%; height: 100%; position: relative; }
+
+        .shape-virus .core {
+            width: 76px; height: 76px; margin: 24px auto;
+            background: #a92549; border: 5px solid #ff5267;
+            border-radius: 30% 45% 25% 40%;
+            box-shadow: 0 0 18px rgba(255, 82, 103, 0.45);
+            position: relative;
+        }
+        .shape-virus .spike { position: absolute; width: 10px; height: 14px; background: #ff5267; }
+        .shape-virus .s1 { top: 8px; left: 32px; }
+        .shape-virus .s2 { top: 8px; right: 32px; }
+        .shape-virus .s3 { bottom: 8px; left: 32px; }
+        .shape-virus .s4 { bottom: 8px; right: 32px; }
+
+        .shape-worm .seg {
+            position: absolute;
+            border: 3px solid #f4d35e;
+            background: #7a5419;
+            box-shadow: 0 0 12px rgba(244, 211, 94, 0.3);
+        }
+        .shape-worm .seg1 { width: 34px; height: 34px; top: 54px; left: 10px; border-radius: 50%; }
+        .shape-worm .seg2 { width: 38px; height: 38px; top: 44px; left: 38px; border-radius: 45%; }
+        .shape-worm .seg3 { width: 46px; height: 46px; top: 32px; right: 12px; border-radius: 35% 50% 40% 35%; }
+
+        .shape-trojan .core {
+            width: 84px; height: 84px; margin: 20px auto;
+            background: #4b1d70; border: 6px solid #c77dff;
+            border-radius: 14px;
+            box-shadow: 0 0 24px rgba(199, 125, 255, 0.55);
+            position: relative;
+        }
+        .shape-trojan .crest {
+            position: absolute; width: 96px; height: 14px; top: 8px; left: 14px;
+            background: #e0aaff; border: 2px solid #4b1d70;
+        }
+
+        .shape-lead .core {
+            width: 82px; height: 74px; margin: 25px auto;
+            background: #234742; border: 6px solid #42e69b;
+            border-radius: 8px 8px 24px 24px;
+            box-shadow: 0 0 18px rgba(66, 230, 155, 0.35);
+            position: relative;
+        }
+        .shape-lead .plate {
+            position: absolute; width: 64px; height: 12px; bottom: 12px; left: 30px;
+            background: #8ba6b2; border: 2px solid #102738;
+        }
+
+        .shape-acid .core {
+            width: 84px; height: 84px; margin: 20px auto;
+            background: #7c2d00; border: 6px solid #ff9e00;
+            border-radius: 50% 20% 50% 20%;
+            box-shadow: 0 0 24px rgba(255, 158, 0, 0.55);
+            position: relative;
+        }
+        .shape-acid .claw {
+            position: absolute; width: 16px; height: 28px; top: 10px;
+            background: #ffbe0b; border: 2px solid #7c2d00;
+        }
+        .shape-acid .claw.l { left: 12px; transform: rotate(-18deg); }
+        .shape-acid .claw.r { right: 12px; transform: rotate(18deg); }
+
+        .shape-omega .ring {
+            width: 96px; height: 96px; margin: 14px auto;
+            border: 5px dashed #ff4d6d; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 25px rgba(255, 77, 109, 0.5);
+        }
+        .shape-omega .core {
+            width: 62px; height: 62px;
+            background: #590d22; border: 4px solid #ff8fa3;
+            border-radius: 35%; position: relative;
+        }
+
+        .shape-hand .palm {
+            width: 72px; height: 58px; position: absolute; bottom: 14px; left: 26px;
+            background: #9b2226; border: 4px solid #ff758f; border-radius: 14px 14px 22px 22px;
+            box-shadow: 0 0 26px rgba(255, 117, 143, 0.65);
+        }
+        .shape-hand .finger {
+            position: absolute; width: 14px; height: 34px; top: 14px;
+            background: #ae2012; border: 3px solid #ffb3c1; border-radius: 8px 8px 3px 3px;
+        }
+        .shape-hand .f1 { left: 24px; transform: rotate(-12deg); height: 28px; top: 20px; }
+        .shape-hand .f2 { left: 41px; transform: rotate(-4deg); height: 36px; top: 12px; }
+        .shape-hand .f3 { left: 58px; transform: rotate(4deg); height: 38px; top: 10px; }
+        .shape-hand .f4 { left: 75px; transform: rotate(12deg); height: 32px; top: 16px; }
+        .shape-hand .thumb {
+            position: absolute; width: 24px; height: 14px; bottom: 26px; left: 6px;
+            background: #ae2012; border: 3px solid #ffb3c1; border-radius: 8px; transform: rotate(-25deg);
+        }
+
+        .eye { position: absolute; width: 11px; height: 13px; background: #fff; top: 20px; }
+        .eye.l { left: 15px; }
+        .eye.r { right: 15px; }
+        .eye::after { content: ""; position: absolute; width: 5px; height: 6px; background: #121218; top: 4px; left: 3px; }
+        .mouth { position: absolute; width: 26px; height: 7px; background: #19060e; bottom: 15px; left: 22px; }
+
+        .agent-head {
+            position: absolute; width: 38px; height: 36px; top: 6px; left: 43px;
+            background: #e3b18c; border: 4px solid #162f40;
+        }
+        .agent-visor {
+            position: absolute; width: 36px; height: 10px; top: -6px; left: -3px;
+            background: #183a4b;
+        }
+        .agent-body {
+            position: absolute; width: 50px; height: 44px; top: 42px; left: 37px;
+            background: #168c70; border: 4px solid #123b3a;
+        }
+        .agent-core {
+            position: absolute; width: 18px; height: 11px; top: 14px; left: 16px;
+            background: #35b8ed; box-shadow: 0 0 8px #35b8ed;
+        }
+        .agent-leg {
+            position: absolute; width: 15px; height: 22px; top: 86px; background: #254c70;
+        }
+        .agent-leg.l { left: 42px; }
+        .agent-leg.r { right: 42px; }
+
+        .log {
+            background: #081520;
+            border-left: 4px solid #35b8ed;
+            padding: 13px 15px;
+            margin-bottom: 14px;
+            min-height: 48px;
+            line-height: 1.5;
+            font-size: 13px;
+        }
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        button {
+            padding: 11px 14px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            background: #42e69b;
+            color: #062018;
+            border: none;
+            transition: 0.15s;
+            font-size: 12px;
+        }
+        button:hover:not(:disabled) {
+            background: #78ffbd;
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        .btn-shop { background: #f4d35e; color: #1f1904; }
+        .btn-shop:hover:not(:disabled) { background: #ffe380; }
+        .btn-inv { background: #c77dff; color: #1a0a2e; }
+        .btn-inv:hover:not(:disabled) { background: #e0aaff; }
+        .secondary {
+            background: #1b394b;
+            color: #e9f5f2;
+            border: 1px solid #3c5d73;
+        }
+        .secondary:hover:not(:disabled) { background: #274f68; }
+
+        .inv-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+            font-size: 12px;
+        }
+        .inv-pill {
+            background: #102738;
+            border: 1px solid #2b5470;
+            padding: 6px 10px;
+        }
+        .section-title {
+            margin-top: 14px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #42e69b;
+        }
+        .shop-grid, .inv-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .shop-item, .inv-slot {
+            background: #102738;
+            border: 1px solid #2b5470;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .shop-item h4, .inv-slot h4 { color: #f4d35e; font-size: 13px; }
+        .shop-item p, .inv-slot .desc { color: #8ba6b2; font-size: 12px; line-height: 1.4; }
+        .inv-slot .qty { color: #42e69b; font-weight: bold; font-size: 12px; }
+        .skill-active {
+            border-color: #42e69b !important;
+            box-shadow: 0 0 12px rgba(66, 230, 155, 0.35);
+        }
+        .skill-locked { opacity: 0.45; }
+
+        .panel-end {
+            background: #102738;
+            border: 2px solid #42e69b;
+            padding: 20px;
+            text-align: center;
+            margin-top: 14px;
+        }
+        .panel-end h3 { margin-bottom: 10px; font-size: 18px; }
+        .panel-end p { color: #8ba6b2; margin-bottom: 16px; line-height: 1.5; }
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .inv-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .inv-tab {
+            padding: 8px 14px;
+            background: #1b394b;
+            color: #e9f5f2;
+            border: 1px solid #3c5d73;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .inv-tab.active {
+            background: #42e69b;
+            color: #062018;
+            border-color: #42e69b;
+        }
+
+        .slot-assign {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .slot-btn {
+            padding: 4px 8px;
+            font-size: 11px;
+            background: #1b394b;
+            color: #e9f5f2;
+            border: 1px solid #3c5d73;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .slot-btn:hover { background: #274f68; }
+        .slot-btn.used {
+            background: #42e69b;
+            color: #062018;
+            border-color: #42e69b;
+        }
+
+        /* Nova (Conejo Rojo) */
+        .rabbit-banner {
+            background: linear-gradient(90deg, #3d0a0a, #5c1010, #3d0a0a);
+            border: 3px solid #ff3b4a;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            box-shadow: 0 0 25px rgba(255, 59, 74, 0.45);
+        }
+        .rabbit {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            flex-shrink: 0;
+            animation: rabbitBounce 1.2s infinite ease-in-out;
+        }
+        @keyframes rabbitBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.05); }
+        }
+        .rabbit-body {
+            width: 52px; height: 42px;
+            background: #ff2d3a;
+            border: 3px solid #9b0000;
+            border-radius: 50% 50% 42% 42%;
+            position: absolute;
+            bottom: 2px; left: 14px;
+            box-shadow: 0 0 18px rgba(255, 45, 58, 0.7);
+        }
+        .rabbit-head {
+            width: 40px; height: 36px;
+            background: #ff2d3a;
+            border: 3px solid #9b0000;
+            border-radius: 50%;
+            position: absolute;
+            top: 0; left: 20px;
+        }
+        .rabbit-ear {
+            position: absolute;
+            width: 14px; height: 32px;
+            background: #ff2d3a;
+            border: 2px solid #9b0000;
+            border-radius: 50% 50% 0 0;
+            top: -24px;
+        }
+        .rabbit-ear.l { left: 4px; transform: rotate(-18deg); }
+        .rabbit-ear.r { right: 4px; transform: rotate(18deg); }
+        .rabbit-ear-inner {
+            position: absolute;
+            width: 6px; height: 18px;
+            background: #ffb3c1;
+            border-radius: 50% 50% 0 0;
+            top: 5px; left: 2px;
+        }
+        .rabbit-eye {
+            position: absolute;
+            width: 8px; height: 9px;
+            background: #111;
+            border-radius: 50%;
+            top: 11px;
+        }
+        .rabbit-eye.l { left: 7px; }
+        .rabbit-eye.r { right: 7px; }
+        .rabbit-nose {
+            position: absolute;
+            width: 10px; height: 6px;
+            background: #ffb3c1;
+            border-radius: 50%;
+            bottom: 7px; left: 13px;
+        }
+        .rabbit-tail {
+            position: absolute;
+            width: 16px; height: 16px;
+            background: #ff8fa3;
+            border: 2px solid #9b0000;
+            border-radius: 50%;
+            bottom: 10px; right: -2px;
+        }
+        .rabbit-text { flex: 1; }
+        .rabbit-text strong {
+            display: block;
+            color: #ff8fa3;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        .rabbit-text span {
+            color: #ffc9d0;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 650px) {
+            .arena, .actions { grid-template-columns: 1fr; }
+            .rabbit-banner { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <!-- MENÚ -->
+        <div id="menu">
+            <div class="menu-header">
+                <div class="nodosfera-title">NODÓSFERA</div>
+                <span class="red-rabbit-pin" title="Pin Conejo Rojo">
+                    <span class="pin-bunny"><span class="pin-bunny-head"></span></span>
+                    jajajaja no vas apoder pero te ayudare 
+                </span>
+            </div>
+            <h1>DEFENSORES DIGITALES LA AVENTURA DEL CONSERJE </h1>
+            <p class="subtitle">
+                30 niveles · Tienda cada 5 · Jefes cada 10 · Jefe Final: <strong>me dule lamano.exe</strong><br>
+                Inventario con Armas, Curación y 15 Habilidades · Escudo con 90% de defensa + contraataque.<br>
+                <strong>Comando secreto pista:</strong> es algo muy logico en los juegos pero termina<code> (fe) </code>  solo en teclado y no en celular. (no es un truco de la tienda)
+
+            </p>
+            <button type="button" onclick="game.newCampaign()">INICIAR CAMPAÑA (NIVEL 1 / 30)</button>
+        </div>
+
+        <!-- BATALLA -->
+        <div id="battle" class="hidden">
+            <div class="top-hud">
+                <span id="level-badge" class="badge">NIVEL 1 / 30</span>
+                <span id="turn-text">TURNO DEL JUGADOR</span>
+                <span id="energy-text">ENERGÍA: 100%</span>
+                <span id="credits-text" style="color:#f4d35e; font-weight:bold;">CRÉDITOS: 0 CR</span>
+                <span id="god-badge" class="badge god hidden">INVENCIBLE ON</span>
+                <button type="button" class="btn-inv" onclick="game.openInventory()">INVENTARIO</button>
+                <button type="button" id="open-shop-hud" class="btn-shop hidden" onclick="game.openShop(false)">TIENDA</button>
+            </div>
+
+            <div class="inv-bar">
+                <span class="inv-pill" id="stat-weapon">Arma: Pulso Básico (20 DMG)</span>
+                <span class="inv-pill" id="inv-air">Aire: 2</span>
+                <span class="inv-pill" id="inv-alcohol">Alcohol: 1</span>
+            </div>
+
+            <div class="arena">
+                <div class="card">
+                    <span class="card-tag" id="enemy-type">AMENAZA DE RED</span>
+                    <strong id="enemy-name">VIRUS X</strong>
+                    <div id="enemy-sprite" class="sprite">
+                        <div id="enemy-shape" class="enemy-shape shape-virus"></div>
+                    </div>
+                    <div class="bar-wrap"><div id="enemy-bar" class="bar"></div></div>
+                    <span id="enemy-hp">100 / 100</span>
+                </div>
+                <div class="card">
+                    <span class="card-tag">CONSERJE</span>
+                    <strong>AGENTE NODÓSFERA</strong>
+                    <div id="player-sprite" class="sprite">
+                        <div class="agent-head"><div class="agent-visor"></div></div>
+                        <div class="agent-body"><div class="agent-core"></div></div>
+                        <div class="agent-leg l"></div>
+                        <div class="agent-leg r"></div>
+                    </div>
+                    <div class="bar-wrap"><div id="player-bar" class="bar"></div></div>
+                    <span id="player-hp">100 / 100</span>
+                </div>
+            </div>
+
+            <div id="log" class="log">¡Combate iniciado!</div>
+
+            <div id="actions" class="actions">
+                <button type="button" id="btn-1" onclick="game.act(1)">[1]</button>
+                <button type="button" id="btn-2" onclick="game.act(2)">[2]</button>
+                <button type="button" id="btn-3" onclick="game.act(3)">[3]</button>
+                <button type="button" id="btn-4" onclick="game.act(4)">[4]</button>
+                <button type="button" id="btn-5" onclick="game.act(5)" style="grid-column: span 2;">[5]</button>
+            </div>
+
+            <div id="result" class="panel-end hidden">
+                <h3 id="result-title"></h3>
+                <p id="result-desc"></p>
+                <div class="btn-row">
+                    <button type="button" id="btn-next" onclick="game.nextLevel()">SIGUIENTE NIVEL</button>
+                    <button type="button" id="btn-shop-end" class="btn-shop hidden" onclick="game.openShop(true)">ABRIR TIENDA</button>
+                    <button type="button" id="btn-retry" class="hidden" onclick="game.startLevel()">REINTENTAR</button>
+                    <button type="button" class="secondary" onclick="game.toMenu()">MENÚ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- INVENTARIO -->
+        <div id="inventory" class="hidden">
+            <div class="top-hud">
+                <span class="badge">INVENTARIO DEL AGENTE</span>
+                <span id="inv-credits" style="color:#f4d35e; font-weight:bold;">CRÉDITOS: 0 CR</span>
+            </div>
+
+            <div class="inv-tabs">
+                <button type="button" class="inv-tab active" onclick="game.showInvTab('slots')">SLOTS 1-5</button>
+                <button type="button" class="inv-tab" onclick="game.showInvTab('weapons')">ARMAS</button>
+                <button type="button" class="inv-tab" onclick="game.showInvTab('heal')">CURACIÓN</button>
+                <button type="button" class="inv-tab" onclick="game.showInvTab('skills')">HABILIDADES</button>
+            </div>
+
+            <div id="tab-slots" class="inv-tab-content">
+                <div class="section-title">ASIGNAR HABILIDADES A BOTONES 1-5</div>
+                <p class="subtitle" style="margin-bottom:12px;">Elige una habilidad y luego el slot (1-5) donde quieres ponerla. Puedes cambiar todas.</p>
+                <div class="inv-grid" id="inv-slots-grid"></div>
+            </div>
+
+            <div id="tab-weapons" class="inv-tab-content hidden">
+                <div class="section-title">ARMAS</div>
+                <div class="inv-grid" id="inv-weapons-grid"></div>
+            </div>
+
+            <div id="tab-heal" class="inv-tab-content hidden">
+                <div class="section-title">CURACIÓN</div>
+                <div class="inv-grid" id="inv-heal-grid"></div>
+            </div>
+
+            <div id="tab-skills" class="inv-tab-content hidden">
+                <div class="section-title">TODAS LAS HABILIDADES (15)</div>
+                <div class="inv-grid" id="inv-skills-grid"></div>
+            </div>
+
+            <div class="btn-row">
+                <button type="button" onclick="game.closeInventory()">VOLVER AL COMBATE</button>
+            </div>
+        </div>
+
+        <!-- TIENDA -->
+        <div id="shop" class="hidden">
+            <div class="top-hud">
+                <span class="badge">TIENDA ECO-TECH</span>
+                <span id="shop-credits" style="color:#f4d35e; font-weight:bold;">CRÉDITOS: 0 CR</span>
+            </div>
+
+            <div class="rabbit-banner">
+                <div class="rabbit">
+                    <div class="rabbit-ear l"><div class="rabbit-ear-inner"></div></div>
+                    <div class="rabbit-ear r"><div class="rabbit-ear-inner"></div></div>
+                    <div class="rabbit-head">
+                        <div class="rabbit-eye l"></div>
+                        <div class="rabbit-eye r"></div>
+                        <div class="rabbit-nose"></div>
+                    </div>
+                    <div class="rabbit-body"></div>
+                    <div class="rabbit-tail"></div>
+                </div>
+                <div class="rabbit-text">
+                    <strong>¡Hola! Soy Nova</strong>
+                    <span>Bienvenido a la Tienda Eco-Tech. Compra curación y armas. ¡Gasta con cabeza, agente..!</span>
+                </div>
+            </div>
+
+            <div id="shop-msg" class="log">Elige lo que necesites.</div>
+
+            <div class="section-title">CURACIÓN</div>
+            <div class="shop-grid">
+                <div class="shop-item">
+                    <div>
+                        <h4>Aire Comprimido</h4>
+                        <p>+35 HP.</p>
+                    </div>
+                    <button type="button" onclick="game.buyItem('air', 15)">COMPRAR (15 CR)</button>
+                </div>
+                <div class="shop-item">
+                    <div>
+                        <h4>Alcohol Isopropílico</h4>
+                        <p>+55 HP y +25% Energía.</p>
+                    </div>
+                    <button type="button" onclick="game.buyItem('alcohol', 25)">COMPRAR (25 CR)</button>
+                </div>
+            </div>
+
+            <div class="section-title">ARMAS</div>
+            <div class="shop-grid" id="weapons-grid"></div>
+
+            <div class="btn-row">
+                <button type="button" onclick="game.closeShop()">CONTINUAR MISIÓN</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const WEAPONS = [
+            { id: "blower", name: "Soplador Térmico", dmg: 26, cost: 45, desc: "Chorro caliente." },
+            { id: "brush", name: "Cepillo de Fibra de Carbono", dmg: 34, cost: 70, desc: "Barrido antiestático." },
+            { id: "laser", name: "Láser Limpia-Circuitos", dmg: 44, cost: 95, desc: "Haz concentrado." },
+            { id: "cannon", name: "Cañón de Pulso Ecológico", dmg: 56, cost: 130, desc: "Alto poder." }
+        ];
+
+        const ACTIONS = {
+            attack: { id: "attack", name: "Atacar", desc: "Golpe con el arma equipada.", type: "attack", cost: 0 },
+            defend: {
+                id: "defend",
+                name: "Escudo Antiestático",
+                desc: "Protege 90% del daño enemigo y lanza un contraataque.",
+                type: "defend",
+                cost: 0
+            },
+            air: { id: "air", name: "Aire Comprimido", desc: "+35 HP.", type: "item", item: "air", cost: 0 },
+            alcohol: { id: "alcohol", name: "Alcohol Isopropílico", desc: "+55 HP y +25% Energía.", type: "item", item: "alcohol", cost: 0 },
+
+            descarga: { id: "descarga", name: "Descarga Digital", desc: "Daño ×1.85. Coste 30%.", type: "skill", cost: 30, mult: 1.85, unlocked: true },
+            sobrecarga: { id: "sobrecarga", name: "Sobrecarga de Núcleo", desc: "Daño ×2.2. Coste 45%.", type: "skill", cost: 45, mult: 2.2, unlockLevel: 5 },
+            pulso_limpio: { id: "pulso_limpio", name: "Pulso de Limpieza", desc: "Daño ×1.4 + cura 12 HP. Coste 20%.", type: "skill", cost: 20, mult: 1.4, heal: 12, unlockLevel: 7 },
+            virus_reverso: { id: "virus_reverso", name: "Virus Reverso", desc: "Daño ×1.6 + roba 15 Energía. Coste 25%.", type: "skill", cost: 25, mult: 1.6, energySteal: 15, unlockLevel: 9 },
+            rayo_ion: { id: "rayo_ion", name: "Rayo Ionizante", desc: "Daño ×2.0. Coste 35%.", type: "skill", cost: 35, mult: 2.0, unlockLevel: 11 },
+            explosion_datos: { id: "explosion_datos", name: "Explosión de Datos", desc: "Daño ×2.4. Coste 50%.", type: "skill", cost: 50, mult: 2.4, unlockLevel: 13 },
+            regeneracion: { id: "regeneracion", name: "Regeneración Rápida", desc: "Cura 40 HP. Coste 25%.", type: "skill", cost: 25, mult: 0, heal: 40, unlockLevel: 6 },
+            campo_estatico: { id: "campo_estatico", name: "Campo Estático", desc: "Daño ×1.3 + escudo. Coste 20%.", type: "skill", cost: 20, mult: 1.3, giveShield: true, unlockLevel: 8 },
+            hackeo: { id: "hackeo", name: "Hackeo de Sistema", desc: "Daño ×1.7 + +20 Energía. Coste 15%.", type: "skill", cost: 15, mult: 1.7, energyGain: 20, unlockLevel: 10 },
+            tormenta: { id: "tormenta", name: "Tormenta de Bytes", desc: "Daño ×2.1. Coste 40%.", type: "skill", cost: 40, mult: 2.1, unlockLevel: 14 },
+            inyeccion: { id: "inyeccion", name: "Inyección de Código", desc: "Daño ×1.9 + cura 20 HP. Coste 30%.", type: "skill", cost: 30, mult: 1.9, heal: 20, unlockLevel: 16 },
+            purificacion: { id: "purificacion", name: "Purificación Total", desc: "Daño ×1.5 + cura 30 HP + 10 Energía. Coste 35%.", type: "skill", cost: 35, mult: 1.5, heal: 30, energyGain: 10, unlockLevel: 18 },
+            bombardeo: { id: "bombardeo", name: "Bombardeo de Paquetes", desc: "Daño ×2.6. Coste 55%.", type: "skill", cost: 55, mult: 2.6, unlockLevel: 20 },
+            escudo_reflejo: { id: "escudo_reflejo", name: "Escudo Reflectante", desc: "Daño ×1.2 + escudo. Coste 25%.", type: "skill", cost: 25, mult: 1.2, giveShield: true, unlockLevel: 12 },
+            nucleo_omega: { id: "nucleo_omega", name: "Núcleo Omega", desc: "Daño ×3.0. Coste 70%.", type: "skill", cost: 70, mult: 3.0, unlockLevel: 25 }
+        };
+
+        const game = {
+            level: 1,
+            maxLevel: 30,
+            shopUnlocked: false,
+            fromVictory: false,
+            invincible: false,
+            cheatBuffer: "",
+            slots: ["attack", "defend", "descarga", "air", "alcohol"],
+            p: {
+                hp: 100, maxHp: 100,
+                energy: 100,
+                shield: false,
+                air: 2,
+                alcohol: 1,
+                credits: 20,
+                weaponName: "Pulso Básico",
+                weaponDmg: 20,
+                ownedWeapons: ["base"]
+            },
+            e: { name: "", hp: 100, maxHp: 100, minDmg: 8, maxDmg: 14, isBoss: false },
+            active: false,
+            turn: true,
+            timer: null,
+
+            el(id) { return document.getElementById(id); },
+
+            newCampaign() {
+                this.level = 1;
+                this.shopUnlocked = false;
+                this.invincible = false;
+                this.slots = ["attack", "defend", "descarga", "air", "alcohol"];
+                this.p = {
+                    hp: 100, maxHp: 100,
+                    energy: 100,
+                    shield: false,
+                    air: 2,
+                    alcohol: 1,
+                    credits: 20,
+                    weaponName: "Pulso Básico",
+                    weaponDmg: 20,
+                    ownedWeapons: ["base"]
+                };
+                Object.values(ACTIONS).forEach(a => {
+                    if (a.type === "skill") a.unlocked = (a.id === "descarga");
+                });
+                this.startLevel();
+            },
+
+            toggleInvincible() {
+                this.invincible = !this.invincible;
+                if (this.invincible) {
+                    this.p.hp = this.p.maxHp;
+                    this.p.energy = 100;
+                    this.log("COMANDO INGRESADO [wwssadfe]: Modo invencible ACTIVADO (AHORA TODOS TE LA PELAN).");
+                } else {
+                    this.log("COMANDO INGRESADO [wwssadfe]: Modo invencible DESACTIVADO.");
+                }
+                this.hud();
+            },
+
+            checkSkillUnlocks() {
+                Object.values(ACTIONS).forEach(a => {
+                    if (a.type === "skill" && !a.unlocked && a.unlockLevel && this.level >= a.unlockLevel) {
+                        a.unlocked = true;
+                    }
+                });
+            },
+
+            getAction(id) {
+                return ACTIONS[id] || ACTIONS.attack;
+            },
+
+            getEnemyConfig(lvl) {
+                if (lvl === 30) return {
+                    name: "me duEle lamano.exe",
+                    tag: "JEFE FINAL - NIVEL 30",
+                    shapeClass: "shape-hand",
+                    html: `<div class="finger f1"></div><div class="finger f2"></div><div class="finger f3"></div><div class="finger f4"></div><div class="thumb"></div><div class="palm"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>`
+                };
+                if (lvl === 20) return {
+                    name: "RANSOMWARE ÁCIDO [JEFE]", tag: "JEFE DEL SECTOR 20", shapeClass: "shape-acid",
+                    html: `<div class="claw l"></div><div class="claw r"></div><div class="core"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>`
+                };
+                if (lvl === 10) return {
+                    name: "TROYANO TÓXICO [JEFE]", tag: "JEFE DEL SECTOR 10", shapeClass: "shape-trojan",
+                    html: `<div class="crest"></div><div class="core"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>`
+                };
+                if (lvl >= 21) return {
+                    name: "NÚCLEO OMEGA E-WASTE", tag: "AMENAZA DE ALTA CARGA", shapeClass: "shape-omega",
+                    html: `<div class="ring"><div class="core"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div></div>`
+                };
+                if (lvl >= 11) return {
+                    name: "PLOMO PESADO CORRUPTO", tag: "RESIDUO INDUSTRIAL", shapeClass: "shape-lead",
+                    html: `<div class="plate"></div><div class="core"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>`
+                };
+                if (lvl % 2 === 0) return {
+                    name: "GUSANO DE POLVO", tag: "AMENAZA DE RED", shapeClass: "shape-worm",
+                    html: `<div class="seg seg1"></div><div class="seg seg2"></div><div class="seg seg3"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>`
+                };
+                return {
+                    name: "VIRUS X", tag: "AMENAZA DE RED", shapeClass: "shape-virus",
+                    html: `<div class="spike s1"></div><div class="spike s2"></div><div class="spike s3"></div><div class="spike s4"></div><div class="core"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>`
+                };
+            },
+
+            startLevel() {
+                clearTimeout(this.timer);
+                this.checkSkillUnlocks();
+                const cfg = this.getEnemyConfig(this.level);
+                const isBoss = (this.level % 10 === 0);
+                const hp = Math.round(90 + this.level * 22 + (isBoss ? 140 : 0));
+                const minDmg = Math.round(7 + this.level * 1.4 + (isBoss ? 8 : 0));
+                const maxDmg = minDmg + 6 + Math.floor(this.level * 0.4);
+
+                this.e = { name: cfg.name, hp, maxHp: hp, minDmg, maxDmg, isBoss };
+                this.p.hp = this.p.maxHp;
+                this.p.energy = 100;
+                this.p.shield = false;
+                this.active = true;
+                this.turn = true;
+
+                this.el("menu").classList.add("hidden");
+                this.el("shop").classList.add("hidden");
+                this.el("inventory").classList.add("hidden");
+                this.el("battle").classList.remove("hidden");
+                this.el("result").classList.add("hidden");
+
+                this.el("enemy-name").textContent = cfg.name;
+                this.el("enemy-type").textContent = cfg.tag;
+
+                const shape = this.el("enemy-shape");
+                shape.className = "enemy-shape " + cfg.shapeClass;
+                shape.innerHTML = cfg.html;
+
+                const badge = this.el("level-badge");
+                badge.textContent = `NIVEL ${this.level} / ${this.maxLevel}`;
+                badge.className = isBoss ? "badge boss" : "badge";
+
+                this.el("open-shop-hud").classList.toggle("hidden", !this.shopUnlocked);
+
+                this.log(isBoss
+                    ? `¡JEFE! ${cfg.name} aparece en el nivel ${this.level}.`
+                    : `Nivel ${this.level}: ${cfg.name} bloquea el sector.`);
+                this.hud();
+            },
+
+            hud() {
+                this.el("enemy-hp").textContent = `${Math.max(0, this.e.hp)} / ${this.e.maxHp}`;
+                this.el("enemy-bar").style.width = `${Math.max(0, (this.e.hp / this.e.maxHp) * 100)}%`;
+
+                this.el("player-hp").textContent = `${Math.max(0, this.p.hp)} / ${this.p.maxHp}`;
+                this.el("player-bar").style.width = `${Math.max(0, (this.p.hp / this.p.maxHp) * 100)}%`;
+
+                this.el("energy-text").textContent = `ENERGÍA: ${this.invincible ? "INF" : this.p.energy + "%"}`;
+                this.el("credits-text").textContent = `CRÉDITOS: ${this.p.credits} CR`;
+                this.el("god-badge").classList.toggle("hidden", !this.invincible);
+                this.el("stat-weapon").textContent = `Arma: ${this.p.weaponName} (${this.p.weaponDmg} DMG)`;
+                this.el("inv-air").textContent = `Aire: ${this.p.air}`;
+                this.el("inv-alcohol").textContent = `Alcohol: ${this.p.alcohol}`;
+
+                if (!this.active) {
+                    this.el("turn-text").textContent = "COMBATE FINALIZADO";
+                } else if (this.p.shield) {
+                    this.el("turn-text").textContent = this.turn ? "ESCUDO 90% ACTIVO" : "ESPERANDO...";
+                } else {
+                    this.el("turn-text").textContent = this.turn ? "TURNO DEL JUGADOR" : "TURNO ENEMIGO";
+                }
+
+                for (let i = 1; i <= 5; i++) {
+                    const act = this.getAction(this.slots[i - 1]);
+                    const btn = this.el("btn-" + i);
+                    let label = `[${i}] ${act.name}`;
+                    if (act.type === "skill") label += ` (${act.cost}%)`;
+                    if (act.item === "air") label += ` (${this.p.air})`;
+                    if (act.item === "alcohol") label += ` (${this.p.alcohol})`;
+                    btn.textContent = label;
+
+                    let disabled = !this.active || !this.turn;
+                    if (act.type === "skill" && (!act.unlocked || (!this.invincible && this.p.energy < act.cost))) {
+                        disabled = true;
+                    }
+                    if (act.item === "air" && this.p.air <= 0) disabled = true;
+                    if (act.item === "alcohol" && this.p.alcohol <= 0) disabled = true;
+                    btn.disabled = disabled;
+                }
+            },
+
+            log(msg) { this.el("log").textContent = msg; },
+
+            shake(id) {
+                const s = this.el(id);
+                s.classList.remove("hit");
+                void s.offsetWidth;
+                s.classList.add("hit");
+            },
+
+            act(slotIndex) {
+                if (!this.active || !this.turn) return;
+                const action = this.getAction(this.slots[slotIndex - 1]);
+
+                if (action.type === "attack") {
+                    const dmg = this.p.weaponDmg + Math.floor(Math.random() * 8);
+                    this.e.hp -= dmg;
+                    if (!this.invincible) {
+                        this.p.energy = Math.min(100, this.p.energy + 12);
+                    }
+                    this.shake("enemy-sprite");
+                    this.log(`Golpeas con ${this.p.weaponName} por ${dmg} de daño.`);
+                } else if (action.type === "defend") {
+                    this.p.shield = true;
+                    const counterDmg = Math.max(10, Math.round(this.p.weaponDmg * 0.75) + Math.floor(Math.random() * 6));
+                    this.e.hp -= counterDmg;
+                    this.shake("enemy-sprite");
+                    this.log(`¡Escudo Antiestático activo (90% protección) y lanzas un contraataque de ${counterDmg} de daño!`);
+                } else if (action.item === "air") {
+                    if (this.p.air <= 0) return;
+                    this.p.air--;
+                    this.p.hp = Math.min(this.p.maxHp, this.p.hp + 35);
+                    this.log("Usas Aire Comprimido: +35 HP.");
+                } else if (action.item === "alcohol") {
+                    if (this.p.alcohol <= 0) return;
+                    this.p.alcohol--;
+                    this.p.hp = Math.min(this.p.maxHp, this.p.hp + 55);
+                    this.p.energy = Math.min(100, this.p.energy + 25);
+                    this.log("Usas Alcohol Isopropílico: +55 HP y +25% Energía.");
+                } else if (action.type === "skill") {
+                    if (!action.unlocked || (!this.invincible && this.p.energy < action.cost)) return;
+                    if (!this.invincible) {
+                        this.p.energy -= action.cost;
+                    }
+                    let txt = `${action.name}: `;
+                    if (action.mult && action.mult > 0) {
+                        const dmg = Math.round(this.p.weaponDmg * action.mult);
+                        this.e.hp -= dmg;
+                        this.shake("enemy-sprite");
+                        txt += `${dmg} de daño`;
+                    }
+                    if (action.heal) {
+                        this.p.hp = Math.min(this.p.maxHp, this.p.hp + action.heal);
+                        txt += (action.mult ? " + " : "") + `+${action.heal} HP`;
+                    }
+                    if (action.energySteal) {
+                        const stolen = Math.min(this.invincible ? 0 : this.p.energy, action.energySteal);
+                        if (!this.invincible) {
+                            this.p.energy = Math.min(100, this.p.energy + stolen);
+                        }
+                        txt += ` + roba ${action.energySteal} Energía`;
+                    }
+                    if (action.energyGain) {
+                        if (!this.invincible) {
+                            this.p.energy = Math.min(100, this.p.energy + action.energyGain);
+                        }
+                        txt += ` + +${action.energyGain} Energía`;
+                    }
+                    if (action.giveShield) {
+                        this.p.shield = true;
+                        txt += " + escudo 90% activo";
+                    }
+                    this.log(txt + ".");
+                }
+
+                if (this.invincible) {
+                    this.p.hp = this.p.maxHp;
+                    this.p.energy = 100;
+                }
+
+                this.turn = false;
+                this.hud();
+
+                if (this.e.hp <= 0) {
+                    this.winLevel();
+                    return;
+                }
+
+                this.timer = setTimeout(() => this.enemyTurn(), 750);
+            },
+
+            enemyTurn() {
+                if (!this.active) return;
+
+                if (this.invincible) {
+                    this.p.hp = this.p.maxHp;
+                    this.p.energy = 100;
+                    this.p.shield = false;
+                    this.log(`${this.e.name} ataca, pero el modo INVENCIBLE bloquea el 100% del daño.`);
+                    this.turn = true;
+                    this.hud();
+                    return;
+                }
+
+                let dmg = this.e.minDmg + Math.floor(Math.random() * (this.e.maxDmg - this.e.minDmg + 1));
+                if (this.p.shield) {
+                    dmg = Math.max(1, Math.round(dmg * 0.10));
+                    this.p.shield = false;
+                    this.log(`¡Tu escudo bloqueó el 90%! ${this.e.name} solo te hace ${dmg} de daño.`);
+                } else {
+                    this.log(`${this.e.name} ataca y causa ${dmg} de daño.`);
+                }
+
+                this.p.hp -= dmg;
+                this.shake("player-sprite");
+                this.turn = true;
+                this.hud();
+
+                if (this.p.hp <= 0) {
+                    this.loseLevel();
+                }
+            },
+
+            winLevel() {
+                this.active = false;
+                const reward = 18 + this.level * 4 + (this.e.isBoss ? 35 : 0);
+                this.p.credits += reward;
+
+                if (this.level % 5 === 0) {
+                    this.shopUnlocked = true;
+                }
+
+                this.hud();
+                const res = this.el("result");
+                res.classList.remove("hidden");
+
+                if (this.level === this.maxLevel) {
+                    this.el("result-title").textContent = "¡VICTORIA TOTAL EN NODÓSFERA!";
+                    this.el("result-desc").textContent = `Derrotaste a ${this.e.name} y completaste los 30 niveles. Ganaste ${reward} CR.`;
+                    this.el("btn-next").classList.add("hidden");
+                    this.el("btn-shop-end").classList.add("hidden");
+                    this.el("btn-retry").classList.add("hidden");
+                } else {
+                    const reachesShop = (this.level % 5 === 0);
+                    this.el("result-title").textContent = `NIVEL ${this.level} SUPERADO (+${reward} CR)`;
+                    this.el("result-desc").textContent = reachesShop
+                        ? `¡Sector limpio! Se desbloqueó la Tienda Eco-Tech (con Nova, el Conejo Rojo).`
+                        : `Amenaza neutralizada. Total: ${this.p.credits} CR.`;
+                    this.el("btn-next").classList.remove("hidden");
+                    this.el("btn-shop-end").classList.toggle("hidden", !reachesShop);
+                    this.el("btn-retry").classList.add("hidden");
+                }
+            },
+
+            loseLevel() {
+                this.active = false;
+                this.hud();
+                const res = this.el("result");
+                res.classList.remove("hidden");
+                this.el("result-title").textContent = "UNIDAD DESCONECTADA";
+                this.el("result-desc").textContent = `${this.e.name} superó tus defensas en el nivel ${this.level}.`;
+                this.el("btn-next").classList.add("hidden");
+                this.el("btn-shop-end").classList.add("hidden");
+                this.el("btn-retry").classList.remove("hidden");
+            },
+
+            nextLevel() {
+                if (this.level < this.maxLevel) {
+                    this.level++;
+                    this.startLevel();
+                }
+            },
+
+            toMenu() {
+                clearTimeout(this.timer);
+                this.active = false;
+                this.el("battle").classList.add("hidden");
+                this.el("shop").classList.add("hidden");
+                this.el("inventory").classList.add("hidden");
+                this.el("menu").classList.remove("hidden");
+            },
+
+            openInventory() {
+                this.el("battle").classList.add("hidden");
+                this.el("inventory").classList.remove("hidden");
+                this.el("inv-credits").textContent = `CRÉDITOS: ${this.p.credits} CR`;
+                this.showInvTab("slots");
+            },
+
+            closeInventory() {
+                this.el("inventory").classList.add("hidden");
+                this.el("battle").classList.remove("hidden");
+                this.hud();
+            },
+
+            showInvTab(tab) {
+                ["slots", "weapons", "heal", "skills"].forEach(t => {
+                    this.el("tab-" + t).classList.toggle("hidden", t !== tab);
+                });
+                document.querySelectorAll(".inv-tab").forEach((b, idx) => {
+                    const names = ["slots", "weapons", "heal", "skills"];
+                    b.classList.toggle("active", names[idx] === tab);
+                });
+                if (tab === "slots") this.renderSlotsTab();
+                if (tab === "weapons") this.renderWeaponsTab();
+                if (tab === "heal") this.renderHealTab();
+                if (tab === "skills") this.renderSkillsTab();
+            },
+
+            assignToSlot(actionId, slotNum) {
+                const act = this.getAction(actionId);
+                if (act.type === "skill" && !act.unlocked) return;
+                this.slots[slotNum - 1] = actionId;
+                this.renderSlotsTab();
+                this.hud();
+            },
+
+            renderSlotsTab() {
+                const grid = this.el("inv-slots-grid");
+                grid.innerHTML = "";
+                const allActions = [
+                    ACTIONS.attack,
+                    ACTIONS.defend,
+                    ACTIONS.air,
+                    ACTIONS.alcohol,
+                    ...Object.values(ACTIONS).filter(a => a.type === "skill")
+                ];
+
+                allActions.forEach(act => {
+                    const locked = (act.type === "skill" && !act.unlocked);
+                    const div = document.createElement("div");
+                    div.className = "inv-slot" + (locked ? " skill-locked" : "");
+
+                    let slotButtons = "";
+                    for (let s = 1; s <= 5; s++) {
+                        const isHere = (this.slots[s - 1] === act.id);
+                        slotButtons += `<button type="button" class="slot-btn ${isHere ? "used" : ""}" ${locked ? "disabled" : ""} onclick="game.assignToSlot('${act.id}', ${s})">Slot ${s}${isHere ? " ✓" : ""}</button>`;
+                    }
+
+                    div.innerHTML = `
+                        <div>
+                            <h4>${act.name}</h4>
+                            <p class="desc">${act.desc}</p>
+                            <div class="qty">${locked ? `Bloqueada (Nivel ${act.unlockLevel})` : (act.type === "skill" ? `Coste: ${act.cost}%` : "Disponible")}</div>
+                        </div>
+                        <div class="slot-assign">${slotButtons}</div>
+                    `;
+                    grid.appendChild(div);
+                });
+            },
+
+            renderWeaponsTab() {
+                const grid = this.el("inv-weapons-grid");
+                grid.innerHTML = "";
+                const list = [
+                    { id: "base", name: "Pulso Básico", dmg: 20, desc: "Arma inicial." },
+                    ...WEAPONS
+                ];
+                list.forEach(w => {
+                    const owned = this.p.ownedWeapons.includes(w.id);
+                    const equipped = (this.p.weaponName === w.name);
+                    const div = document.createElement("div");
+                    div.className = "inv-slot" + (equipped ? " skill-active" : "");
+                    div.innerHTML = `
+                        <div>
+                            <h4>${w.name}</h4>
+                            <p class="desc">${w.desc} · Daño base: ${w.dmg}</p>
+                            <div class="qty">${equipped ? "EQUIPADA" : (owned ? "EN INVENTARIO" : "NO COMPRADA")}</div>
+                        </div>
+                        ${owned && !equipped ? `<button type="button" onclick="game.equipWeapon('${w.id}')">EQUIPAR</button>` : ""}
+                    `;
+                    grid.appendChild(div);
+                });
+            },
+
+            equipWeapon(id) {
+                if (id === "base") {
+                    this.p.weaponName = "Pulso Básico";
+                    this.p.weaponDmg = 20;
+                } else {
+                    const w = WEAPONS.find(x => x.id === id);
+                    if (!w) return;
+                    this.p.weaponName = w.name;
+                    this.p.weaponDmg = w.dmg;
+                }
+                this.renderWeaponsTab();
+                this.hud();
+            },
+
+            renderHealTab() {
+                const grid = this.el("inv-heal-grid");
+                grid.innerHTML = `
+                    <div class="inv-slot">
+                        <div>
+                            <h4>Aire Comprimido</h4>
+                            <p class="desc">Restaura 35 HP durante el combate.</p>
+                            <div class="qty">Cantidad: ${this.p.air}</div>
+                        </div>
+                    </div>
+                    <div class="inv-slot">
+                        <div>
+                            <h4>Alcohol Isopropílico</h4>
+                            <p class="desc">Restaura 55 HP y +25% Energía.</p>
+                            <div class="qty">Cantidad: ${this.p.alcohol}</div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderSkillsTab() {
+                const grid = this.el("inv-skills-grid");
+                grid.innerHTML = "";
+                const skills = Object.values(ACTIONS).filter(a => a.type === "skill");
+                skills.forEach(sk => {
+                    const inSlots = this.slots.map((id, i) => id === sk.id ? (i + 1) : null).filter(Boolean);
+                    const div = document.createElement("div");
+                    div.className = "inv-slot " + (sk.unlocked ? (inSlots.length ? "skill-active" : "") : "skill-locked");
+                    div.innerHTML = `
+                        <div>
+                            <h4>${sk.name}</h4>
+                            <p class="desc">${sk.desc}</p>
+                        </div>
+                        <div class="qty">${sk.unlocked ? (inSlots.length ? "En Slot " + inSlots.join(", ") : "DESBLOQUEADA") : "BLOQUEADA (Nv." + sk.unlockLevel + ")"}</div>
+                    `;
+                    grid.appendChild(div);
+                });
+            },
+
+            openShop(fromVictory) {
+                this.fromVictory = fromVictory;
+                this.el("battle").classList.add("hidden");
+                this.el("shop").classList.remove("hidden");
+                this.el("shop-credits").textContent = `CRÉDITOS: ${this.p.credits} CR`;
+                this.el("shop-msg").textContent = "¡Nova (el Conejo Rojo) te saluda! Elige lo que necesites.";
+                this.renderShopWeapons();
+            },
+
+            renderShopWeapons() {
+                const grid = this.el("weapons-grid");
+                grid.innerHTML = "";
+                WEAPONS.forEach(w => {
+                    const owned = this.p.ownedWeapons.includes(w.id);
+                    const equipped = (this.p.weaponName === w.name);
+                    const div = document.createElement("div");
+                    div.className = "shop-item";
+                    div.innerHTML = `
+                        <div>
+                            <h4>${w.name} (${w.dmg} DMG)</h4>
+                            <p>${w.desc}</p>
+                        </div>
+                        ${equipped
+                            ? `<button type="button" disabled>EQUIPADA</button>`
+                            : owned
+                                ? `<button type="button" onclick="game.equipWeapon('${w.id}'); game.renderShopWeapons();">EQUIPAR</button>`
+                                : `<button type="button" onclick="game.buyWeapon('${w.id}')">COMPRAR (${w.cost} CR)</button>`
+                        }
+                    `;
+                    grid.appendChild(div);
+                });
+            },
+
+            buyItem(type, cost) {
+                if (this.p.credits < cost) {
+                    this.el("shop-msg").textContent = "No tienes suficientes créditos.";
+                    return;
+                }
+                this.p.credits -= cost;
+                if (type === "air") {
+                    this.p.air++;
+                    this.el("shop-msg").textContent = "Compraste Aire Comprimido.";
+                } else {
+                    this.p.alcohol++;
+                    this.el("shop-msg").textContent = "Compraste Alcohol Isopropílico.";
+                }
+                this.el("shop-credits").textContent = `CRÉDITOS: ${this.p.credits} CR`;
+                this.hud();
+            },
+
+            buyWeapon(id) {
+                const w = WEAPONS.find(x => x.id === id);
+                if (!w || this.p.credits < w.cost) {
+                    this.el("shop-msg").textContent = "Créditos insuficientes para esa arma.";
+                    return;
+                }
+                this.p.credits -= w.cost;
+                this.p.ownedWeapons.push(w.id);
+                this.p.weaponName = w.name;
+                this.p.weaponDmg = w.dmg;
+                this.el("shop-credits").textContent = `CRÉDITOS: ${this.p.credits} CR`;
+                this.el("shop-msg").textContent = `¡Compraste y equipaste ${w.name}!`;
+                this.renderShopWeapons();
+                this.hud();
+            },
+
+            closeShop() {
+                this.el("shop").classList.add("hidden");
+                this.el("battle").classList.remove("hidden");
+                this.hud();
+                if (this.fromVictory && this.level < this.maxLevel) {
+                    this.nextLevel();
+                }
+            }
+        };
+
+        document.addEventListener("keydown", e => {
+            const tag = document.activeElement && document.activeElement.tagName;
+            if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+            const k = e.key.toLowerCase();
+            if (["1", "2", "3", "4", "5"].includes(k)) {
+                if (!game.el("battle").classList.contains("hidden") && game.active && game.turn) {
+                    game.act(Number(k));
+                }
+            }
+
+            if (k.length === 1 && /[a-z0-9]/.test(k)) {
+                game.cheatBuffer = (game.cheatBuffer + k).slice(-8);
+                if (game.cheatBuffer === "wwssadfe") {
+                    game.cheatBuffer = "";
+                    game.toggleInvincible();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
